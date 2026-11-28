@@ -1,3 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#007A33">
+  <meta name="description" content="Generate Manarat International University assignment and lab report cover pages.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MIU Cover">
+
+  <title>MIU Cover Page Generator</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --green:#007A33;
+      --green-dark:#005d27;
+      --bg:#f3f6f4;
+      --ink:#17211b;
+      --muted:#647067;
+      --miu-blue:#1c3d68;
+    }
+
+    * { box-sizing:border-box; }
+
+    @page {
+      size:A4;
+      margin:12.7mm;
+    }
+
+    body {
+      margin:0;
+      font-family:Inter,Arial,sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+    }
+
+    .topbar {
+      background:var(--green);
+      color:#fff;
+      padding:15px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      box-shadow:0 3px 12px #0001;
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .brand img {
+      width:42px;
+      height:42px;
+      object-fit:contain;
+      background:#fff;
+      border-radius:10px;
+      padding:4px;
+    }
+
+    .brand-title { font-weight:800; font-size:17px; }
+    .brand-sub { font-size:11px; opacity:.85; margin-top:3px; }
+    .top-actions { display:flex; gap:8px; align-items:center; }
+
+    button { font:inherit; cursor:pointer; }
+
+    .install-btn,.secondary-btn {
+      border:1px solid #ffffff80;
+      color:#fff;
+      background:#ffffff18;
+      border-radius:9px;
+      padding:9px 13px;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .install-btn[hidden] { display:none; }
+
+    .page {
+      max-width:1450px;
+      margin:24px auto;
+      padding:0 18px 28px;
+    }
+
+    .intro { margin-bottom:18px; }
+    .intro h1 { margin:0 0 5px; font-size:24px; }
+    .intro p { margin:0; color:var(--muted); font-size:13px; }
+
+    .stats-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-bottom:22px;
+    }
+
+    .stat-card {
+      background:#fff;
+      border:1px solid #e5ebe6;
+      border-radius:13px;
+      padding:17px;
+      text-align:center;
+      box-shadow:0 5px 22px #1b38220a;
+    }
+
+    .stat-number {
+      color:var(--green);
+      font-size:27px;
+      font-weight:800;
+      margin-bottom:5px;
+    }
+
+    .stat-label {
+      color:var(--muted);
+      font-size:12px;
+      font-weight:600;
+    }
+
+    .workspace {
+      display:grid;
+      grid-template-columns:minmax(310px,390px) minmax(0,1fr);
+      gap:22px;
+      align-items:start;
+    }
+
+    .panel {
+      background:#fff;
+      border:1px solid #e5ebe6;
+      border-radius:15px;
+      box-shadow:0 5px 22px #1b38220a;
+    }
+
+    .form-panel { padding:21px; }
+
+    .panel-heading {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:17px;
+    }
+
+    .panel-heading h2 { margin:0; font-size:17px; }
+
+    .type-toggle {
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:8px;
+      margin-bottom:18px;
+    }
+
+    .type-toggle button {
+      border:1px solid #cbd8cf;
+      background:#fff;
+      color:var(--green);
+      border-radius:9px;
+      padding:11px 8px;
+      font-weight:700;
+    }
+
+    .type-toggle button.active {
+      background:var(--green);
+      color:#fff;
+      border-color:var(--green);
+    }
+
+    .form-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .field { min-width:0; }
+    .field.full { grid-column:1/-1; }
+
+    label {
+      display:block;
+      font-size:11px;
+      font-weight:700;
+      color:#46534a;
+      margin:0 0 6px;
+    }
+
+    input,select,textarea {
+      width:100%;
+      border:1px solid #d6dfd8;
+      border-radius:8px;
+      padding:10px 11px;
+      font:13px Inter,Arial,sans-serif;
+      color:var(--ink);
+      background:#fff;
+      outline:none;
+    }
+
+    input:focus,select:focus,textarea:focus {
+      border-color:var(--green);
+      box-shadow:0 0 0 3px #007a3314;
+    }
+
+    textarea { resize:vertical; min-height:65px; }
+
+    .date-input-wrapper {
+      position:relative;
+      width:100%;
+    }
+
+    .date-display {
+      width:100%;
+      padding-right:42px;
+      cursor:pointer;
+      background:#fff;
+    }
+
+    .date-display::placeholder { color:#8a958d; }
+
+    .calendar-btn {
+      position:absolute;
+      right:8px;
+      top:50%;
+      transform:translateY(-50%);
+      border:none;
+      background:transparent;
+      color:var(--green);
+      padding:5px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+    }
+
+    .calendar-btn:hover { color:var(--green-dark); }
+
+    .native-date-picker {
+      position:fixed;
+      left:0;
+      bottom:0;
+      width:1px;
+      height:1px;
+      opacity:0;
+      pointer-events:none;
+      padding:0;
+      border:0;
+    }
+
+    .form-actions {
+      display:flex;
+      gap:9px;
+      margin-top:17px;
+    }
+
+    .primary-btn {
+      flex:1;
+      border:0;
+      border-radius:9px;
+      padding:12px 14px;
+      background:var(--green);
+      color:#fff;
+      font-weight:800;
+    }
+
+    .primary-btn:hover { background:var(--green-dark); }
+
     .clear-btn {
       border:1px solid #d6dfd8;
       border-radius:9px;
@@ -62,7 +338,7 @@
       border:1.5pt dotted #000;
       border-radius:0;
       background:none;
-    }
+            }
 
     .watermark {
       position:absolute;
@@ -359,84 +635,6 @@
       font-weight:800;
       color:#46534a;
     }
-          top:168mm;
-      left:14mm;
-      right:14mm;
-      font:bold 18pt/1.28 "Times New Roman",serif;
-    }
-
-    #pdf-content.lab-layout .lab-date {
-      top:190mm;
-      left:10mm;
-      right:10mm;
-      font:bold 20pt/1.2 "Times New Roman",serif;
-      text-align:center;
-      text-decoration:underline;
-    }
-
-    #pdf-content.lab-layout .submission-block {
-      top:244mm;
-      left:15mm;
-      right:15mm;
-      height:38mm;
-      border:1pt solid #000;
-    }
-
-    #pdf-content.lab-layout .sub-col { padding:1.2mm 5mm; }
-
-    #pdf-content.lab-layout .sub-col:first-child {
-      border-right:1pt solid #000;
-    }
-
-    #pdf-content.lab-layout .sub-col h4 {
-      color:#416b91;
-      font:normal 18pt/1.2 "Times New Roman",serif;
-      margin:0 0 .5mm;
-      text-decoration:none;
-    }
-
-    #pdf-content.lab-layout .sub-col p {
-      font:normal 18pt/1.2 "Times New Roman",serif;
-      margin:0;
-    }
-
-    #pdf-content.lab-layout .bottom-date { display:none !important; }
-
-    .hidden { display:none !important; }
-
-    .toast {
-      position:fixed;
-      bottom:18px;
-      left:50%;
-      transform:translateX(-50%);
-      background:#17211b;
-      color:white;
-      padding:11px 16px;
-      border-radius:9px;
-      font-size:13px;
-      box-shadow:0 5px 20px #0003;
-      z-index:20;
-      display:none;
-    }
-
-    footer {
-      text-align:center;
-      color:#778078;
-      font-size:11px;
-      padding:8px 0 22px;
-    }
-
-    .developer-credit {
-      margin-top:8px;
-      line-height:1.7;
-      font-size:11px;
-      color:#778078;
-    }
-
-    .developer-credit strong {
-      font-weight:800;
-      color:#46534a;
-    }
 
 
     /* Feedback & Suggestions */
@@ -479,8 +677,7 @@
     }
 
     .feedback-submit:hover { background:var(--green-dark); }
-
-    @media(max-width:520px) {
+          @media(max-width:520px) {
       .feedback-section { padding:17px; }
       .feedback-form { grid-template-columns:1fr; }
       .feedback-form .field.full { grid-column:auto; }
@@ -636,7 +833,13 @@
                 aria-hidden="true"
               >
             </div>
-                        <div class="field">
+
+            <div class="field full">
+              <label for="courseTitle">Course Title</label>
+              <input id="courseTitle" placeholder="Course title">
+            </div>
+
+            <div class="field">
               <label for="courseCode">Course Code</label>
               <input id="courseCode" placeholder="e.g. CSE 3101">
             </div>
@@ -778,62 +981,50 @@
       </section>
     </div>
 
-    <section class="panel feedback-section" aria-labelledby="feedback-title">
-      <h2 class="feedback-heading" id="feedback-title">Have Something to Share?</h2>
-      <p class="feedback-description">
-        Your feedback matters. Help us improve the MIU Cover Page Generator.<br><br>
-        Facing any issues while using the app? Or simply want to share something with us?
-        We’re always open to your thoughts, ideas, and suggestions. Your feedback will help us
-        make this platform better and more useful for every Manarat International University student.
-      </p>
+      <section class="panel feedback-section" aria-labelledby="feedback-title">
+        <h2 class="feedback-heading" id="feedback-title">Have Something to Share?</h2>
+        <p class="feedback-description">
+          Your feedback matters. Help us improve the MIU Cover Page Generator.<br><br>
+          Facing any issues while using the app? Or simply want to share something with us?
+          We’re always open to your thoughts, ideas, and suggestions. Your feedback will help us
+          make this platform better and more useful for every Manarat International University student.
+        </p>
 
-      <form class="feedback-form" id="feedbackForm">
-        <input type="hidden" name="_subject" value="MIU Cover Page Generator - Feedback">
+        <form class="feedback-form" id="feedbackForm">
+          <input type="hidden" name="_subject" value="MIU Cover Page Generator - Feedback">
+          <div class="field">
+            <label for="feedbackName">Your Name</label>
+            <input id="feedbackName" name="name" type="text" placeholder="Enter your full name" required>
+          </div>
 
-        <div class="field">
-          <label for="feedbackName">Your Name</label>
-          <input id="feedbackName" name="name" type="text" placeholder="Enter your full name" required>
-        </div>
+          <div class="field">
+            <label for="feedbackStudentId">Student ID</label>
+            <input id="feedbackStudentId" name="student_id" type="text" placeholder="Enter your Student ID" required>
+          </div>
 
-        <div class="field">
-          <label for="feedbackDepartment">Your Department</label>
-          <select id="feedbackDepartment" name="department" required>
-            <option value="" disabled selected>Select Your Department</option>
-            <option value="CSE">Computer Science and Engineering (CSE)</option>
-            <option value="EEE">Electronics and Electrical Engineering (EEE)</option>
-            <option value="Pharmacy">Pharmacy</option>
-            <option value="English">English</option>
-            <option value="BJM">Journalism and Media Studies (BJM)</option>
-            <option value="BBA">Business Administration (BBA)</option>
-            <option value="Law">Law</option>
-            <option value="Islamic Studies">Islamic Studies</option>
-            <option value="CGED">CGED</option>
-          </select>
-        </div>
+          <div class="field full">
+            <label for="feedbackMessage">Your Message</label>
+            <textarea id="feedbackMessage" name="message" placeholder="Write your feedback, suggestion, problem, or idea here..." required></textarea>
+          </div>
 
-        <div class="field full">
-          <label for="feedbackMessage">Your Message</label>
-          <textarea id="feedbackMessage" name="message" placeholder="Write your feedback, suggestion, problem, or idea here..." required></textarea>
-        </div>
-
-        <div class="field full">
-          <button class="feedback-submit" id="feedbackSubmit" type="submit">✉ Send Message</button>
-        </div>
-      </form>
-
-      <p id="feedbackStatus" role="status" aria-live="polite" style="margin:12px 0 0;font-size:13px;"></p>
-    </section>
+          <div class="field full">
+            <button class="feedback-submit" id="feedbackSubmit" type="submit">✉ Send Message</button>
+          </div>
+        </form>
+        <p id="feedbackStatus" role="status" aria-live="polite" style="margin:12px 0 0;font-size:13px;"></p>
+      </section>
   </main>
 
   <footer>
     MIU Cover Page Generator · Made for Manarat International University students
-    <div class="developer-credit">
+          <div class="developer-credit">
       Developed by <strong>Mehedy Hasan Rifat</strong>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script>
+
+  <script>
     const $ = (id) => document.getElementById(id);
 
     // ==========================================
@@ -1165,7 +1356,7 @@
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-                // Create an off-screen A4 wrapper
+                  // Create an off-screen A4 wrapper
         wrapper = document.createElement('div');
 
         wrapper.style.cssText = `
@@ -1371,10 +1562,10 @@
       const submitButton = $('feedbackSubmit');
       const status = $('feedbackStatus');
       const name = $('feedbackName').value.trim();
-      const department = $('feedbackDepartment').value;
+      const studentId = $('feedbackStudentId').value.trim();
       const message = $('feedbackMessage').value.trim();
 
-      if (!name || !department || !message) {
+      if (!name || !studentId || !message) {
         toast('Please complete all feedback fields.');
         return;
       }
@@ -1470,3 +1661,13 @@
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+      
