@@ -338,7 +338,7 @@
       border:1.5pt dotted #000;
       border-radius:0;
       background:none;
-            }
+    }
 
     .watermark {
       position:absolute;
@@ -493,7 +493,6 @@
       font:bold 20pt/1.2 "Times New Roman",serif;
     }
 
-    /* Assignment watermark */
     #pdf-content:not(.lab-layout) .watermark {
       width:184.15mm;
       height:146.558mm;
@@ -501,7 +500,6 @@
       opacity:.10;
     }
 
-    /* Lab Report watermark */
     #pdf-content.lab-layout .watermark {
       width:156.718mm;
       height:125.222mm;
@@ -520,7 +518,6 @@
       display:none;
     }
 
-    /* Lab Report University Name */
     #pdf-content.lab-layout .uni-name {
       top:81mm;
       left:8mm;
@@ -636,7 +633,6 @@
       color:#46534a;
     }
 
-
     /* Feedback & Suggestions */
     .feedback-section {
       margin-top:24px;
@@ -677,7 +673,13 @@
     }
 
     .feedback-submit:hover { background:var(--green-dark); }
-          @media(max-width:520px) {
+
+    .feedback-submit:disabled {
+      opacity:.7;
+      cursor:not-allowed;
+    }
+
+    @media(max-width:520px) {
       .feedback-section { padding:17px; }
       .feedback-form { grid-template-columns:1fr; }
       .feedback-form .field.full { grid-column:auto; }
@@ -981,43 +983,67 @@
       </section>
     </div>
 
-      <section class="panel feedback-section" aria-labelledby="feedback-title">
-        <h2 class="feedback-heading" id="feedback-title">Have Something to Share?</h2>
-        <p class="feedback-description">
-          Your feedback matters. Help us improve the MIU Cover Page Generator.<br><br>
-          Facing any issues while using the app? Or simply want to share something with us?
-          We’re always open to your thoughts, ideas, and suggestions. Your feedback will help us
-          make this platform better and more useful for every Manarat International University student.
-        </p>
+    <section class="panel feedback-section" aria-labelledby="feedback-title">
+      <h2 class="feedback-heading" id="feedback-title">Have Something to Share?</h2>
+      <p class="feedback-description">
+        Your feedback matters. Help us improve the MIU Cover Page Generator.<br><br>
+        Facing any issues while using the app? Or simply want to share something with us?
+        We’re always open to your thoughts, ideas, and suggestions. Your feedback will help us
+        make this platform better and more useful for every Manarat International University student.
+      </p>
 
-        <form class="feedback-form" id="feedbackForm">
-          <input type="hidden" name="_subject" value="MIU Cover Page Generator - Feedback">
-          <div class="field">
-            <label for="feedbackName">Your Name</label>
-            <input id="feedbackName" name="name" type="text" placeholder="Enter your full name" required>
-          </div>
+      <form class="feedback-form" id="feedbackForm">
+        <input type="hidden" name="_subject" value="MIU Cover Page Generator - Feedback">
 
-          <div class="field">
-            <label for="feedbackStudentId">Student ID</label>
-            <input id="feedbackStudentId" name="student_id" type="text" placeholder="Enter your Student ID" required>
-          </div>
+        <div class="field">
+          <label for="feedbackName">Your Name</label>
+          <input
+            id="feedbackName"
+            name="name"
+            type="text"
+            placeholder="Enter your full name"
+            required
+          >
+        </div>
 
-          <div class="field full">
-            <label for="feedbackMessage">Your Message</label>
-            <textarea id="feedbackMessage" name="message" placeholder="Write your feedback, suggestion, problem, or idea here..." required></textarea>
-          </div>
+        <div class="field">
+          <label for="feedbackDepartment">Your Department</label>
+          <select id="feedbackDepartment" name="department" required>
+            <option value="" disabled selected>Select Your Department</option>
+            <option value="CSE">Computer Science and Engineering (CSE)</option>
+            <option value="EEE">Electronics and Electrical Engineering (EEE)</option>
+            <option value="Pharmacy">Pharmacy</option>
+            <option value="English">English</option>
+            <option value="BJM">Journalism and Media Studies (BJM)</option>
+            <option value="BBA">Business Administration (BBA)</option>
+            <option value="Law">Law</option>
+            <option value="Islamic Studies">Islamic Studies</option>
+            <option value="CGED">CGED</option>
+          </select>
+        </div>
 
-          <div class="field full">
-            <button class="feedback-submit" id="feedbackSubmit" type="submit">✉ Send Message</button>
-          </div>
-        </form>
-        <p id="feedbackStatus" role="status" aria-live="polite" style="margin:12px 0 0;font-size:13px;"></p>
-      </section>
+        <div class="field full">
+          <label for="feedbackMessage">Your Message</label>
+          <textarea
+            id="feedbackMessage"
+            name="message"
+            placeholder="Write your feedback, suggestion, problem, or idea here..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="field full">
+          <button class="feedback-submit" id="feedbackSubmit" type="submit">✉ Send Message</button>
+        </div>
+      </form>
+
+      <p id="feedbackStatus" role="status" aria-live="polite" style="margin:12px 0 0;font-size:13px;"></p>
+    </section>
   </main>
 
   <footer>
     MIU Cover Page Generator · Made for Manarat International University students
-          <div class="developer-credit">
+    <div class="developer-credit">
       Developed by <strong>Mehedy Hasan Rifat</strong>
     </div>
   </footer>
@@ -1338,7 +1364,6 @@
       let wrapper = null;
 
       try {
-        // Wait for all images to load
         const images = Array.from(element.querySelectorAll('img'));
 
         await Promise.all(images.map(img => {
@@ -1352,11 +1377,10 @@
           });
         }));
 
-        // Wait for fonts
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-                  // Create an off-screen A4 wrapper
+
         wrapper = document.createElement('div');
 
         wrapper.style.cssText = `
@@ -1386,7 +1410,6 @@
         wrapper.appendChild(clone);
         document.body.appendChild(wrapper);
 
-        // Convert images to canvases without stretching
         const originalImages = Array.from(element.querySelectorAll('img'));
         const clonedImages = Array.from(clone.querySelectorAll('img'));
 
@@ -1439,7 +1462,6 @@
           );
 
           imageCanvas.className = cloned.className;
-
           imageCanvas.style.cssText = cloned.style.cssText;
 
           imageCanvas.style.width = `${fitted.width}mm`;
@@ -1455,7 +1477,6 @@
           cloned.replaceWith(imageCanvas);
         }
 
-        // Wait for browser rendering
         await new Promise(resolve => {
           requestAnimationFrame(() => {
             requestAnimationFrame(resolve);
@@ -1464,7 +1485,6 @@
 
         const { jsPDF } = window.jspdf;
 
-        // Capture the complete A4 cover
         const canvas = await window.html2canvas(clone, {
           scale:2,
           backgroundColor:'#ffffff',
@@ -1550,9 +1570,8 @@
       toast('Form cleared.');
     });
 
-
     // ==========================================
-    // FEEDBACK & SUGGESTIONS
+    // FEEDBACK & SUGGESTIONS - FORMSPREE
     // ==========================================
 
     $('feedbackForm').addEventListener('submit', async (event) => {
@@ -1561,11 +1580,12 @@
       const form = $('feedbackForm');
       const submitButton = $('feedbackSubmit');
       const status = $('feedbackStatus');
+
       const name = $('feedbackName').value.trim();
-      const studentId = $('feedbackStudentId').value.trim();
+      const department = $('feedbackDepartment').value;
       const message = $('feedbackMessage').value.trim();
 
-      if (!name || !studentId || !message) {
+      if (!name || !department || !message) {
         toast('Please complete all feedback fields.');
         return;
       }
@@ -1578,30 +1598,44 @@
         const response = await fetch('https://formspree.io/f/xvkanrrp', {
           method: 'POST',
           body: new FormData(form),
-          headers: { 'Accept': 'application/json' }
+          headers: {
+            'Accept': 'application/json'
+          }
         });
 
         if (response.ok) {
           form.reset();
+
           status.textContent = 'Thank you! Your message has been sent successfully.';
           status.style.color = 'var(--green)';
+
           toast('Feedback sent successfully.');
+
         } else {
           let errorMessage = 'Could not send your message. Please try again.';
+
           try {
             const result = await response.json();
+
             if (result.errors && result.errors.length) {
-              errorMessage = result.errors.map(error => error.message).join(' ');
+              errorMessage = result.errors
+                .map(error => error.message)
+                .join(' ');
             }
           } catch (_) {}
+
           status.textContent = errorMessage;
           status.style.color = '#b42318';
+
           toast(errorMessage);
         }
+
       } catch (error) {
         status.textContent = 'Network error. Please check your internet connection and try again.';
         status.style.color = '#b42318';
+
         toast('Unable to send feedback. Check your internet connection.');
+
       } finally {
         submitButton.disabled = false;
         submitButton.textContent = '✉ Send Message';
@@ -1661,13 +1695,3 @@
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-      
