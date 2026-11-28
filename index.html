@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -159,7 +158,7 @@
 
     .type-toggle {
       display:grid;
-      grid-template-columns:1fr 1fr;
+      grid-template-columns:1fr 1fr 1fr;
       gap:8px;
       margin-bottom:18px;
     }
@@ -715,6 +714,7 @@
         <div class="type-toggle">
           <button id="btn-assign" class="active" type="button">Assignment</button>
           <button id="btn-lab" type="button">Lab Report</button>
+          <button id="btn-report" type="button">Report</button>
         </div>
 
         <form id="detailsForm" autocomplete="on">
@@ -1094,15 +1094,16 @@
 
       $('btn-assign').classList.toggle('active', type === 'assignment');
       $('btn-lab').classList.toggle('active', type === 'lab');
+      $('btn-report').classList.toggle('active', type === 'report');
 
       $('layout-assign-top').classList.toggle('hidden', type !== 'assignment');
-      $('layout-lab-top').classList.toggle('hidden', type !== 'lab');
+      $('layout-lab-top').classList.toggle('hidden', type === 'assignment');
 
-      $('p-lab-date').classList.toggle('hidden', type !== 'lab');
+      $('p-lab-date').classList.toggle('hidden', type === 'assignment');
       $('p-bottom-date').classList.toggle('hidden', type !== 'assignment');
 
-      $('border-layer').classList.toggle('lab', type === 'lab');
-      $('pdf-content').classList.toggle('lab-layout', type === 'lab');
+      $('border-layer').classList.toggle('lab', type !== 'assignment');
+      $('pdf-content').classList.toggle('lab-layout', type !== 'assignment');
 
       updatePreview();
     }
@@ -1113,23 +1114,41 @@
       );
 
       $('docNoLabel').textContent =
-        currentType === 'assignment' ? 'Assignment No.' : 'Report No.';
+        currentType === 'assignment'
+          ? 'Assignment No.'
+          : currentType === 'lab'
+            ? 'Lab Report No.'
+            : 'Report No.';
 
       $('reportNameLabel').textContent =
-        currentType === 'assignment' ? 'Assignment Name' : 'Report Name';
+        currentType === 'assignment'
+          ? 'Assignment Name'
+          : currentType === 'lab'
+            ? 'Experiment Name'
+            : 'Report Name';
 
       $('reportName').placeholder =
         currentType === 'assignment'
           ? 'Write your assignment name'
-          : 'Write your report name';
+          : currentType === 'lab'
+            ? 'Write your experiment name'
+            : 'Write your report name';
 
       $('p-report-label').textContent =
-        currentType === 'assignment' ? 'Assignment Name:' : 'Report Name:';
+        currentType === 'assignment'
+          ? 'Assignment Name:'
+          : currentType === 'lab'
+            ? 'Experiment Name:'
+            : 'Report Name:';
 
       $('p-dept').innerHTML = v.dept.replace(' & ', ' &amp;<br>');
 
       $('p-doc-type').textContent =
-        (currentType === 'assignment' ? 'ASSIGNMENT-' : 'LAB REPORT-') +
+        (currentType === 'assignment'
+          ? 'ASSIGNMENT-'
+          : currentType === 'lab'
+            ? 'LAB REPORT-'
+            : 'REPORT-') +
         (v.docNo || '01');
 
       $('p-course-title').textContent = v.courseTitle;
@@ -1170,8 +1189,8 @@
 
           $('date').value = formatDate($('date').value);
 
-          if (saved.type === 'lab') {
-            setType('lab');
+          if (saved.type === 'lab' || saved.type === 'report') {
+            setType(saved.type);
           }
         }
       } catch(e) {
@@ -1222,7 +1241,13 @@
         .replace(/[^a-z0-9_-]/gi, '') || 'Student';
 
       const fileName =
-        `${studentId}_${currentType === 'assignment' ? 'Assignment' : 'LabReport'}.pdf`;
+        `${studentId}_${
+          currentType === 'assignment'
+            ? 'Assignment'
+            : currentType === 'lab'
+              ? 'LabReport'
+              : 'Report'
+        }.pdf`;
 
       const downloadBtn = $('downloadBtn');
 
@@ -1297,7 +1322,7 @@
           let maxHeight;
 
           if (original.classList.contains('watermark')) {
-            if (currentType === 'lab') {
+            if (currentType !== 'assignment') {
               maxWidth = 156.718;
               maxHeight = 125.222;
             } else {
@@ -1416,6 +1441,7 @@
 
     $('btn-assign').addEventListener('click', () => setType('assignment'));
     $('btn-lab').addEventListener('click', () => setType('lab'));
+    $('btn-report').addEventListener('click', () => setType('report'));
 
     fields.forEach(id => {
       $(id).addEventListener('input', updatePreview);
